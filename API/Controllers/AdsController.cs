@@ -2,6 +2,7 @@ using API.Extensions;
 using Application.DTOs.AdDtos;
 using Application.Interfaces.Services;
 using Domain.Filters;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -26,6 +27,7 @@ public class AdsController(IAdService service) : ControllerBase
         return this.ToActionResult(ad);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> AddAd(CreateAdDto createAdDto)
     {
