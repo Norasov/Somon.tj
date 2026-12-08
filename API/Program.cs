@@ -7,12 +7,15 @@ using Application.Services;
 using Infrastructure.BackgroundServices;
 using Infrastructure.Data;
 using Infrastructure.Identity;
+using Infrastructure.Jobs;
 using Infrastructure.Options;
 using Infrastructure.Repositories;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Quartz;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -75,12 +78,29 @@ builder.Services.AddOptions<SmtpOptions>()
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
-builder.Services.AddSingleton<IEmailQueue, EmailQueue>();        
+builder.Services.AddSingleton<IEmailQueue, EmailQueue>();
 
 builder.Services.AddHostedService<StartupLoggerService>();
-builder.Services.AddHostedService<AdArchivedWorker>();
-builder.Services.AddHostedService<EmailSenderWorker>();   
-       
+// builder.Services.AddHostedService<AdArchivedWorker>();
+builder.Services.AddHostedService<EmailSenderWorker>();
+
+builder.Services.AddQuartz(q =>
+{
+    var jobKey = new JobKey(nameof(AdArchiveJob));
+
+    q.AddJob<AdArchiveJob>(j => j.WithIdentity(jobKey));
+
+    q.AddTrigger<AdArchiveJob>(t => t
+        .WithIdentity($"{nameof(AdArchiveJob)}-trigger")
+        .ForJob(jobKey)
+        .WithCronSchedule("0 0 2 * * ?"));
+});
+
+builder.Services.AddQuartzHostedService(options =>
+{
+    options.WaitForJobsToComplete = true;
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
