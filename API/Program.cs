@@ -74,12 +74,13 @@ builder.Services.AddOptions<SmtpOptions>()
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<IEmailQueue, EmailQueue>();        
+
 builder.Services.AddHostedService<StartupLoggerService>();
-
-// builder.Services.AddHostedService<HeartbeatWorker>();
-
-builder.Services.AddHostedService<AdArchivedWorker>(); 
-
+builder.Services.AddHostedService<AdArchivedWorker>();
+builder.Services.AddHostedService<EmailSenderWorker>();   
+       
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

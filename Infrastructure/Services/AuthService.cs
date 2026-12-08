@@ -1,4 +1,6 @@
+using System.Net;
 using Application.DTOs.AuthDtos;
+using Application.DTOs.EmailDtos;
 using Application.Interfaces.Services;
 using Application.Responses;
 using Infrastructure.Identity;
@@ -8,10 +10,12 @@ namespace Infrastructure.Services;
 
 public class AuthService(
     UserManager<AppUser> userManager,
-    SignInManager<AppUser> signInManager) : IAuthService
+    SignInManager<AppUser> signInManager,
+    IEmailQueue emailQueue) : IAuthService
 {
     private readonly UserManager<AppUser> _userManager = userManager;
     private readonly SignInManager<AppUser> _signInManager = signInManager;
+    private readonly IEmailQueue _emailQueue = emailQueue;
     public async Task<GenericResponse<bool>> LoginAsync(LoginDto loginDto)
     {
         var user = await _userManager.FindByEmailAsync(loginDto.Email);
@@ -51,6 +55,15 @@ public class AuthService(
                 "Не удалось зарегистрировать пользователя.", 
                 400, 
                 create.Errors.Select(e => e.Description).ToList());
+
+        var fullName = WebUtility.HtmlEncode(registerDto.FullName);
+
+        await _emailQueue.EnqueueAsync(new EmailMessageDto
+        {
+            To = registerDto.Email,
+            Subject = "Добро пожаловать на Somon.tj!",
+            Body = $"Здравствуйте, {fullName}! Вы успешно зарегистрировались на Somon.tj."
+        });
         
         return GenericResponse<bool>.Ok(true, "Created", 201);
     }
