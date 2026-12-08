@@ -17,4 +17,5 @@ public interface IAdRepository
     Task<bool> IncrementAdViewsAsync(int id);
     Task<PagedResult<Ad>> GetAdsBySellerAsync(SellerAdFilter filter);
     Task<List<Ad>> GetPopularAdsAsync(int count);
+    Task<int> ArchiveAdsCreatedBeforeAsync(DateTime date, CancellationToken cancellationToken = default);
 }

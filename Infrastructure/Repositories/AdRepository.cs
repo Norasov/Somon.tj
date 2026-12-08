@@ -143,4 +143,11 @@ public class AdRepository(AppDbContext context) : IAdRepository
             .Take(count)
             .ToListAsync();
     }
+
+    public async Task<int> ArchiveAdsCreatedBeforeAsync(DateTime date, CancellationToken cancellationToken = default)
+    {
+        return await _context.Ads
+            .Where(a => a.Status == AdStatus.Active && a.CreatedAt < date)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, AdStatus.Archived), cancellationToken);
+    }
 }

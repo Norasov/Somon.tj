@@ -14,4 +14,5 @@ public interface IAdService
     Task<GenericResponse<AdDetailsDto>> GetAdAsync(int id);
     Task<PagedResponse<List<AdDto>>> GetAdsBySellerAsync(SellerAdFilter filter);
     Task<GenericResponse<List<AdDto>>> GetPopularAdsAsync(int count);
+    Task<int> ArchiveExpiredAdsAsync(CancellationToken cancellationToken = default);
 }

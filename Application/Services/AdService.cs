@@ -157,4 +157,11 @@ public class AdService(
 
         return GenericResponse<List<AdDto>>.Ok(ads.Select(a => a.ToDto()).ToList());
     }
+
+    public async Task<int> ArchiveExpiredAdsAsync(CancellationToken cancellationToken = default)
+    {
+        var expirationDate = DateTime.UtcNow.AddDays(-30);
+        return await _repository.ArchiveAdsCreatedBeforeAsync(expirationDate, cancellationToken);
+    }
+
 }
