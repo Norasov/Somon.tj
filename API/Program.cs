@@ -76,6 +76,8 @@ builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddHostedService<StartupLoggerService>();
 
+builder.Services.AddHostedService<HeartbeatWorker>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
