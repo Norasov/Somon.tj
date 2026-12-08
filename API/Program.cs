@@ -4,6 +4,7 @@ using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Application.Responses;
 using Application.Services;
+using Infrastructure.BackgroundServices;
 using Infrastructure.Data;
 using Infrastructure.Identity;
 using Infrastructure.Options;
@@ -72,6 +73,8 @@ builder.Services.AddOptions<SmtpOptions>()
     .ValidateOnStart();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+
+builder.Services.AddHostedService<StartupLoggerService>();
 
 var app = builder.Build();
 
