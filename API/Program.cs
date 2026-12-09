@@ -53,6 +53,8 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddMemoryCache();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddScoped<ICityRepository, CityRepository>();
@@ -83,6 +85,7 @@ builder.Services.AddSingleton<IEmailQueue, EmailQueue>();
 builder.Services.AddHostedService<StartupLoggerService>();
 // builder.Services.AddHostedService<AdArchivedWorker>();
 builder.Services.AddHostedService<EmailSenderWorker>();
+
 
 builder.Services.AddQuartz(q =>
 {

@@ -4,12 +4,17 @@ using Application.Interfaces.Services;
 using Application.Mappings;
 using Application.Responses;
 using Domain.Models;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Application.Services;
 
-public class CityService(ICityRepository repository) : ICityService
+public class CityService(
+    ICityRepository repository,
+    IMemoryCache cache) : ICityService
 {
+    private const string AllCitiesKey = "cities:all";
     private readonly ICityRepository _repository = repository;
+    private readonly IMemoryCache _cache = cache;
 
     public async Task<GenericResponse<bool>> AddCityAsync(CreateCityDto createCityDto)
     {
@@ -48,9 +53,15 @@ public class CityService(ICityRepository repository) : ICityService
 
     public async Task<GenericResponse<List<CityDto>>> GetCitiesAsync()
     {
-        var cities = await _repository.GetCitiesAsync();
+        if(_cache.TryGetValue(AllCitiesKey, out List<CityDto>? cached)) 
+            return GenericResponse<List<CityDto>>.Ok(cached!);
 
-        return GenericResponse<List<CityDto>>.Ok(cities.Select(c => c.ToDto()).ToList());
+        var cities = await _repository.GetCitiesAsync();
+        var dtos = cities.Select(c => c.ToDto()).ToList();
+
+        _cache.Set(AllCitiesKey, dtos, TimeSpan.FromMinutes(10));
+
+        return GenericResponse<List<CityDto>>.Ok(dtos);
     }
 
     public async Task<GenericResponse<CityDto>> GetCityAsync(int id)

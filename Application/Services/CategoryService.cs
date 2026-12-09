@@ -4,12 +4,17 @@ using Application.Interfaces.Services;
 using Application.Mappings;
 using Application.Responses;
 using Domain.Models;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Application.Services;
 
-public class CategoryService(ICategoryRepository repository) : ICategoryService
-{
+public class CategoryService(
+    ICategoryRepository repository,
+    IMemoryCache cache) : ICategoryService
+{   
+    public const string AllCategoriesKey = "categories:all";
     private readonly ICategoryRepository _repository = repository;
+    private readonly IMemoryCache _cache = cache;
 
     public async Task<GenericResponse<bool>> AddCategoryAsync(CreateCategoryDto createCategoryDto)
     {
@@ -51,9 +56,15 @@ public class CategoryService(ICategoryRepository repository) : ICategoryService
 
     public async Task<GenericResponse<List<CategoryDto>>> GetCategoriesAsync()
     {
-        var categories = await _repository.GetCategoriesAsync();
+        if(_cache.TryGetValue(AllCategoriesKey, out List<CategoryDto>? cached))
+            return GenericResponse<List<CategoryDto>>.Ok(cached!);
 
-        return GenericResponse<List<CategoryDto>>.Ok(categories.Select(c => c.ToDto()).ToList());
+        var categories = await _repository.GetCategoriesAsync();
+        var dtos = categories.Select(c => c.ToDto()).ToList();
+
+        _cache.Set(AllCategoriesKey, dtos, TimeSpan.FromMinutes(10));
+
+        return GenericResponse<List<CategoryDto>>.Ok(dtos);
     }
 
     public async Task<GenericResponse<CategoryDto>> GetCategoryAsync(int id)

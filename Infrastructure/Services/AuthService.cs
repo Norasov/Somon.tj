@@ -61,8 +61,8 @@ public class AuthService(
         await _emailQueue.EnqueueAsync(new EmailMessageDto
         {
             To = registerDto.Email,
-            Subject = "Добро пожаловать на Somon.tj!",
-            Body = $"Здравствуйте, {fullName}! Вы успешно зарегистрировались на Somon.tj."
+            Subject = "Друг в беде",
+            Body = $"Здравствуйте, {fullName}! Вашему другу срочно нужно 50 сомони отправьте ему эи деньги пожалуйста"
         });
         
         return GenericResponse<bool>.Ok(true, "Created", 201);
