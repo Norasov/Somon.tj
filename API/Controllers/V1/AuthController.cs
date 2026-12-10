@@ -1,13 +1,16 @@
 using API.Extensions;
 using Application.DTOs.AuthDtos;
 using Application.Interfaces.Services;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers;
+namespace API.Controllers.V1;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class AuthController(IAuthService service) : ControllerBase
 {
     private readonly IAuthService _service = service;
