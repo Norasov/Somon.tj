@@ -1,13 +1,16 @@
 using API.Extensions;
 using Application.DTOs.ReportDtos;
 using Application.Interfaces.Services;
+using Asp.Versioning;
 using Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers;
+namespace API.Controllers.V1;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class ReportsController(IReportService service) : ControllerBase
 {
     private readonly IReportService _service = service;
