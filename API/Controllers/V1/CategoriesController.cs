@@ -1,12 +1,15 @@
 using API.Extensions;
 using Application.DTOs.CategoryDtos;
 using Application.Interfaces.Services;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers;
+namespace API.Controllers.V1;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class CategoriesController(ICategoryService service) : ControllerBase
 {
     private readonly ICategoryService _service = service;
