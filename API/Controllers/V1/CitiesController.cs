@@ -1,12 +1,14 @@
 using API.Extensions;
 using Application.DTOs.CityDtos;
 using Application.Interfaces.Services;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers;
+namespace API.Controllers.V1;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class CitiesController(ICityService service) : ControllerBase
 {
     private readonly ICityService _service = service;
