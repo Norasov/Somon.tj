@@ -1,12 +1,15 @@
 using API.Extensions;
 using Application.Interfaces.Services;
 using Application.Responses;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers;
+namespace API.Controllers.V1;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class TestEmailController(IEmailSender emailSender, IWebHostEnvironment env) : ControllerBase
 {
     private readonly IEmailSender _emailSender = emailSender;
